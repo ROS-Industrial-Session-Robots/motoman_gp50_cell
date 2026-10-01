@@ -1,0 +1,21 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: motoman_gp50_support
+    relative_path: urdf/gp50.xacro
+  srdf:
+    relative_path: config/motoman_gp50.srdf
+  package_settings:
+    author_name: Yasmine Makkaoui
+    author_email: yasmine.makkaoui@ipa.fraunhofer.de
+    generated_timestamp: 1790688906
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
+      - torque
+      - setpoint
+  modified_urdf:
+    xacros:
+      - control_xacro

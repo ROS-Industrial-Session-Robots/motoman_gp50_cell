@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="motoman_gp50">
+    <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+    <xacro:arg name="use_fake_hardware" default="true" />
+    <xacro:arg name="robot_ip" default="192.168.5.31" />
+    <xacro:arg name="robot_port" default="11000" />
+    <xacro:arg name="control_mode" default="0" />
+
+    <!-- Import motoman_gp50 urdf file -->
+    <xacro:include filename="$(find motoman_gp50_support)/urdf/gp50.xacro" />
+
+    <!-- Import control_xacro -->
+    <xacro:include filename="motoman_gp50.ros2_control.xacro" />
+
+
+    <xacro:motoman_gp50_ros2_control
+        name="GP50System"
+        initial_positions_file="$(arg initial_positions_file)"
+        use_fake_hardware="$(arg use_fake_hardware)"
+        robot_ip="$(arg robot_ip)"
+        robot_port="$(arg robot_port)"
+        control_mode="$(arg control_mode)"/>
+
+</robot>

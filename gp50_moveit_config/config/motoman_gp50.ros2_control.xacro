@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="motoman_gp50_ros2_control"
+                 params="name initial_positions_file use_fake_hardware robot_ip robot_port control_mode">
+        <xacro:property name="initial_positions" value="${xacro.load_yaml(initial_positions_file)['initial_positions']}"/>
+
+        <ros2_control name="${name}" type="system">
+            <hardware>
+                <xacro:if value="${use_fake_hardware}">
+                    <plugin>mock_components/GenericSystem</plugin>
+                </xacro:if>
+                <xacro:unless value="${use_fake_hardware}">
+                    <plugin>yaskawa_ros2control_hw_interface/YaskawaRTLLUDPHardwareInterface</plugin>
+                    <param name="robot_ip">${robot_ip}</param>
+                    <param name="robot_rtll_port">${robot_port}</param>
+                    <param name="num_axes">6</param>
+                    <param name="control_mode">${control_mode}</param>
+                    <param name="tx_rx_message_period_in_sec">0.004</param>
+                </xacro:unless>
+            </hardware>
+            <joint name="joint_1">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['joint_1']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="torque"/>
+                <state_interface name="setpoint"/>
+            </joint>
+            <joint name="joint_2">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['joint_2']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="torque"/>
+                <state_interface name="setpoint"/>
+            </joint>
+            <joint name="joint_3">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['joint_3']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="torque"/>
+                <state_interface name="setpoint"/>
+            </joint>
+            <joint name="joint_4">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['joint_4']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="torque"/>
+                <state_interface name="setpoint"/>
+            </joint>
+            <joint name="joint_5">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['joint_5']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="torque"/>
+                <state_interface name="setpoint"/>
+            </joint>
+            <joint name="joint_6">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['joint_6']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+                <state_interface name="torque"/>
+                <state_interface name="setpoint"/>
+            </joint>
+
+            <xacro:unless value="${use_fake_hardware}">
+                <gpio name="cartesian_correction_command">
+                    <command_interface name="X"/>
+                    <command_interface name="Y"/>
+                    <command_interface name="Z"/>
+                    <command_interface name="Rx"/>
+                    <command_interface name="Ry"/>
+                    <command_interface name="Rz"/>
+                </gpio>
+                <gpio name="yaskawa_cartesian_pose">
+                    <state_interface name="position.x"/>
+                    <state_interface name="position.y"/>
+                    <state_interface name="position.z"/>
+                    <state_interface name="orientation.x"/>
+                    <state_interface name="orientation.y"/>
+                    <state_interface name="orientation.z"/>
+                    <state_interface name="orientation.w"/>
+                </gpio>
+            </xacro:unless>
+        </ros2_control>
+    </xacro:macro>
+</robot>
