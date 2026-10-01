@@ -1,0 +1,144 @@
+# GP50 with YRC1000 controller
+
+[Enter Maintenance mode](https://knowledge.motoman.com/hc/en-us/articles/33650154134802-Every-way-to-enter-Maintenance-Mode-on-the-YRC1000)
+
+In short: Press and hold the physical MAIN MENU button on the pendant while restarting the controller.
+
+[Upgrading Controller Software on YRC1000 and YRC1000micro](https://knowledge.motoman.com/hc/en-us/articles/4408080348951-Upgrading-Controller-Software-on-YRC1000-and-YRC1000micro)
+
+Management Mode:(16x 9)
+
+Safety factory (16x 5)
+5555555555555555
+
+
+
+## Set IP of the robot
+
+[Yaskawa Ethernet Setup](https://knowledge.motoman.com/hc/en-us/articles/1500009833761-How-to-Connect-Ethernet-to-a-YRC-Controller)
+
+Modify the IP and ten press the keyboard’s ENTER button and not REGISTER.
+
+Then in the Option Function, press again the keyboard's `ENTER` button to save the IP.
+
+New Yaskawa IP:
+192.168.5.31
+
+
+## Load the config.dat file
+
+
+No need to enter maintenance, you can stay on user mode in the teach pendant.
+
+Modify the IP of the config.dat: it should be the IP of the Computer you use to control the robot.
+
+Copy `config.dat` into the usb stick. Restart the controller in user mode.
+
+Load the config.dat into the controller's SRAM.
+
+Do this in normal/user mode:
+1. Press RESET to acknowledge Alarm 8010.
+2. Select EX. MEMORY → DEVICE.
+3. Choose USB:Pendant.
+4. Select EX. MEMORY → LOAD.
+5. Select USER DEFINED FILE — not “File/General Data.”
+6. Highlight config.dat.
+7. Press SELECT so a star appears.
+8. Press ENTER, then YES.
+9. Restart the controller in normal/user mode.
+
+
+## Generate moveit config for real robot
+
+The MoveIt configuration is in `gp50_moveit_config`. It now supports two
+explicit hardware paths:
+
+- `demo.launch.py` uses `mock_components/GenericSystem` and does not connect to
+  the physical robot.
+- `real_robot.launch.py` uses
+  `yaskawa_ros2control_hw_interface/YaskawaRTLLUDPHardwareInterface`.
+
+The addresses have different purposes:
+
+- YRC1000 LAN2/robot address: `192.168.5.31`
+- ROS computer address in the controller's `config.dat`: `192.168.5.30`
+- RTLL UDP port: `11000`
+
+The current hardware plugin receives `robot_ip:=192.168.5.31`, but it presently
+learns the UDP peer from the first packet sent by the controller. Therefore the
+`IP=192.168.5.30` setting in `config.dat` is still what directs controller
+traffic to this computer.
+
+Build and source the workspace:
+
+```bash
+cd /home/ros2-04/yaskawa/yaskawa_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-up-to gp50_moveit_config
+source install/setup.bash
+```
+
+Run the simulation-only MoveIt setup (with mock ros2_control system):
+
+```bash
+ros2 launch gp50_moveit_config demo.launch.py use_rviz:=true
+```
+
+Before using the physical robot, start the MotoPlus application and its JBI job
+so the controller sends RTLL packets to the ROS computer. Then launch the real
+configuration:
+
+```bash
+ros2 launch gp50_moveit_config real_robot.launch.py \
+  robot_ip:=192.168.5.31 robot_port:=11000
+```
+
+For safety, `gp50_arm_controller` is loaded **inactive** by default. Confirm it
+with:
+
+```bash
+ros2 control list_controllers
+```
+
+Only after the cell is clear, the robot state in RViz agrees with the pendant,
+the emergency stop is accessible, and the first test is prepared at restricted
+speed, activate trajectory execution:
+
+```bash
+ros2 control switch_controllers --activate gp50_arm_controller --strict
+```
+
+Deactivate it with:
+
+```bash
+ros2 control switch_controllers --deactivate gp50_arm_controller --strict
+```
+
+ROS and MoveIt joint positions are radians. The ROS 2 hardware interface
+converts outgoing joint commands from radians to the degree values expected by
+the MotoPlus RTLL application.
+
+
+## Changelog — 2026-09-29
+
+- Updated `config/motoman_gp50.urdf.xacro` with fake/real hardware selection and
+  defaults for robot IP `192.168.5.31`, port `11000`, and idle control mode `0`.
+- Updated `config/motoman_gp50.ros2_control.xacro` to use the Yaskawa RTLL UDP
+  plugin on the real path, retain mock hardware as the default, declare all four
+  joint state interfaces required by the plugin (`position`, `velocity`,
+  `torque`, and `setpoint`), and declare its two required GPIO blocks.
+- Updated `config/ros2_controllers.yaml` to run at `250 Hz`, matching the
+  configured `0.004 s` RTLL period, and to require zero end velocity.
+- Updated `config/moveit_controllers.yaml` with
+  `action_ns: follow_joint_trajectory`, `default: true`, and trajectory execution
+  tolerances. These fields belong to MoveIt's controller mapping, not to the
+  `controller_manager` section of `ros2_controllers.yaml`.
+- Added `launch/real_robot.launch.py`. It starts robot state publishing,
+  `ros2_control`, MoveIt, and optional RViz; its trajectory controller remains
+  inactive unless explicitly requested.
+- Added the real hardware, controller, and launch runtime dependencies to
+  `package.xml` and synchronized `.setup_assistant` interface metadata.
+- Verified fake and real Xacro expansion, XML structure, YAML parsing, Python
+  syntax, launch argument construction, and a clean temporary `colcon` build of
+  `gp50_moveit_config` and its dependencies. A live ROS graph/on-robot motion
+  test was not performed.
