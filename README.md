@@ -1,5 +1,15 @@
 # GP50 with YRC1000 controller
 
+## Dependencies to real robot driver
+
+From the ROS 2 workspace:
+```sh
+vcs import src < src/motoman_gp50/real_robot.repos 
+```
+
+
+## On Real robot
+
 [Enter Maintenance mode](https://knowledge.motoman.com/hc/en-us/articles/33650154134802-Every-way-to-enter-Maintenance-Mode-on-the-YRC1000)
 
 In short: Press and hold the physical MAIN MENU button on the pendant while restarting the controller.
@@ -53,8 +63,7 @@ Do this in normal/user mode:
 The MoveIt configuration is in `gp50_moveit_config`. It now supports two
 explicit hardware paths:
 
-- `demo.launch.py` uses `mock_components/GenericSystem` and does not connect to
-  the physical robot.
+- `demo.launch.py` uses `mock_components/GenericSystem` and does not connect to the physical robot.
 - `real_robot.launch.py` uses
   `yaskawa_ros2control_hw_interface/YaskawaRTLLUDPHardwareInterface`.
 
