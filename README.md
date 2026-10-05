@@ -57,6 +57,26 @@ Do this in normal/user mode:
 8. Press ENTER, then YES.
 9. Restart the controller in normal/user mode.
 
+## Run the JOB
+
+```text
+NOP
+SKILLSND "command_off"
+SKILLSND "joint_position_control"
+WAIT IN#(N)=ON
+SKILLSND "command_off"
+ADVINIT
+END
+```
+
+N = any integer you want.
+
+On the Teach pendant:
+1. Turn the mode key to **AUTOMATIC**
+2. Select the first line (NOP)
+3. Press `SERVO ON READY` button (in the middle of the teach pendant)
+4. Press Start : big green button on top of the teach pendant
+
 
 ## Generate moveit config for real robot
 
