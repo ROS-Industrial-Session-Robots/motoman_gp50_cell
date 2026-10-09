@@ -21,16 +21,19 @@ RUN apt-get update \
         ros-jazzy-ros2-controllers \
     && rm -rf /var/lib/apt/lists/*
 
-RUN groupadd --gid "${HOST_GID}" gp50 \
-    && useradd --uid "${HOST_UID}" --gid "${HOST_GID}" \
-        --create-home --shell /bin/bash gp50
+RUN (getent group "${HOST_GID}" >/dev/null || groupadd --gid "${HOST_GID}" gp50) \
+    && (getent passwd "${HOST_UID}" >/dev/null || \
+        useradd --uid "${HOST_UID}" --gid "${HOST_GID}" \
+            --create-home --shell /bin/bash gp50) \
+    && mkdir -p /home/ros2_ws/src \
+    && chown -R "${HOST_UID}:${HOST_GID}" /home/ros2_ws
 
 COPY entrypoint.sh /usr/local/bin/gp50-entrypoint
 RUN chmod +x /usr/local/bin/gp50-entrypoint
 
 ENV GP50_WORKSPACE=/home/ros2_ws
 
-USER gp50
+USER ${HOST_UID}:${HOST_GID}
 WORKDIR /home/ros2_ws
 
 ENTRYPOINT ["/usr/local/bin/gp50-entrypoint"]
