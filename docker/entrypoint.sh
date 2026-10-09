@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -e
+
+source /opt/ros/jazzy/setup.bash
+
+gp50_workspace="${GP50_WORKSPACE:-/home/ros2_ws}"
+
+build_gp50_workspace() {
+    cd "${gp50_workspace}"
+    colcon build \
+        --symlink-install \
+        --packages-up-to gp50_moveit_config \
+        --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+    source "${gp50_workspace}/install/setup.bash"
+}
+
+case "${1:-}" in
+    gp50-sim)
+        shift
+        build_gp50_workspace
+        exec ros2 launch gp50_moveit_config demo.launch.py "$@"
+        ;;
+    gp50-real)
+        shift
+        build_gp50_workspace
+        exec ros2 launch gp50_moveit_config real_robot.launch.py "$@"
+        ;;
+esac
+
+if [[ -f "${gp50_workspace}/install/setup.bash" ]]; then
+    source "${gp50_workspace}/install/setup.bash"
+fi
+
+exec "$@"

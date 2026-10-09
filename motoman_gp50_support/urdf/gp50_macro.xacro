@@ -158,6 +158,14 @@
         <child link="${prefix}flange" />
     </joint>
 
+    <!-- Bota force/torque measurement frame, coincident with the flange. -->
+    <link name="${prefix}bota_ft_sensor_wrench" />
+    <joint name="${prefix}flange-bota_ft_sensor" type="fixed">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <parent link="${prefix}flange" />
+        <child link="${prefix}bota_ft_sensor_wrench" />
+    </joint>
+
     <!-- ROS-Industrial 'tool0' frame, all-zeros tool frame -->
     <link name="${prefix}tool0" />
     <joint name="${prefix}flange-tool0" type="fixed">

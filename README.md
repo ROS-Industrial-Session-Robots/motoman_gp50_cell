@@ -4,7 +4,7 @@
 
 From the ROS 2 workspace:
 ```sh
-vcs import src < src/motoman_gp50/real_robot.repos 
+vcs import src < src/motoman_gp50/real_robot.repos
 ```
 
 
@@ -97,6 +97,77 @@ The current hardware plugin receives `robot_ip:=192.168.5.31`, but it presently
 learns the UDP peer from the first packet sent by the controller. Therefore the
 `IP=192.168.5.30` setting in `config.dat` is still what directs controller
 traffic to this computer.
+
+## Docker workflow
+
+The Jazzy image in `docker/` contains the ROS, MoveIt, RViz, ros2_control, and
+build dependencies. The host `ypb_ws` is bind-mounted at `/home/ros2_ws`; the
+ROS packages are not copied into the image. Each service runs an incremental
+`colcon build --symlink-install --packages-up-to gp50_moveit_config` before
+launching, so source edits do not require rebuilding the image.
+
+The Compose file provides separate profiles so simulated and physical hardware
+cannot start together accidentally. A local ignored `.env` is already configured
+for this checkout. When using the repository on another computer, copy
+`.env.example` to `.env` and set `HOST_UID` and `HOST_GID` from `id -u` and
+`id -g` so build products remain owned by the host user.
+
+Allow local Docker containers to connect to the X server before starting RViz:
+
+```bash
+xhost +local:docker
+```
+
+RViz uses Mesa software rendering by default because the container does not
+require access to the host `/dev/dri` graphics devices. Set
+`LIBGL_ALWAYS_SOFTWARE=0` in `docker/.env` if direct GPU rendering has been
+configured separately.
+
+Start the MoveIt demo with mocked ros2_control hardware:
+
+```bash
+cd /home/ros2-04/gp50_pitasc_project/ypb_ws/src/motoman_gp50/docker
+docker compose --profile sim up --build
+```
+
+After the first image build, source-code changes only require:
+
+```bash
+docker compose --profile sim up
+```
+
+For the physical robot, optionally copy and edit the environment template:
+
+```bash
+cp .env.example .env
+```
+
+Then start the real-hardware launch:
+
+```bash
+docker compose --profile real up --build
+```
+
+After the dependency image exists, omit `--build` here as well. Rebuild the
+image only when `Dockerfile` or its system dependencies change.
+
+The real service uses host networking so the YRC1000 can send RTLL UDP packets
+to the ROS computer. Its `gp50_arm_controller` is always loaded inactive by the
+container command. Inspect the robot state and cell before activating it from
+another terminal:
+
+```bash
+docker compose --profile real exec gp50_real \
+  ros2 control list_controllers
+```
+
+Stop the selected profile with Ctrl-C, followed by:
+
+```bash
+docker compose --profile sim down
+# or
+docker compose --profile real down
+```
 
 Build and source the workspace:
 

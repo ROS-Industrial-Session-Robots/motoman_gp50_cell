@@ -1,0 +1,48 @@
+name: motoman_gp50
+
+x-gp50-common: &gp50-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      HOST_UID: ${HOST_UID:-1000}
+      HOST_GID: ${HOST_GID:-1000}
+  image: motoman-gp50:jazzy
+  network_mode: host
+  ipc: host
+  init: true
+  environment:
+    DISPLAY: ${DISPLAY:-:0}
+    GP50_WORKSPACE: /home/ros2_ws
+    LIBGL_ALWAYS_SOFTWARE: ${LIBGL_ALWAYS_SOFTWARE:-1}
+    QT_X11_NO_MITSHM: "1"
+    ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+    RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+  volumes:
+    - type: bind
+      source: ${GP50_WORKSPACE:-../../..}
+      target: /home/ros2_ws
+      bind:
+        create_host_path: false
+    - /tmp/.X11-unix:/tmp/.X11-unix:rw
+  tty: true
+  stdin_open: true
+
+services:
+  gp50_sim:
+    <<: *gp50-common
+    profiles: [sim]
+    command:
+      - gp50-sim
+      - use_rviz:=true
+
+  gp50_real:
+    <<: *gp50-common
+    profiles: [real]
+    command:
+      - gp50-real
+      - robot_ip:=${ROBOT_IP:-192.168.5.31}
+      - robot_port:=${ROBOT_PORT:-11000}
+      - control_mode:=${CONTROL_MODE:-0}
+      - activate_controller:=false
+      - use_rviz:=true
