@@ -11,6 +11,12 @@ x-gp50-common: &gp50-common
   network_mode: host
   ipc: host
   init: true
+  # Lets ros2_control_node use SCHED_FIFO on the PREEMPT_RT host.
+  cap_add:
+    - SYS_NICE
+  ulimits:
+    rtprio: 99
+    memlock: -1
   environment:
     DISPLAY: ${DISPLAY:-:0}
     GP50_WORKSPACE: /home/ros2_ws

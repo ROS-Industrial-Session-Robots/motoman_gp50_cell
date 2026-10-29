@@ -27,7 +27,7 @@ Safety factory (16x 5)
 
 [Yaskawa Ethernet Setup](https://knowledge.motoman.com/hc/en-us/articles/1500009833761-How-to-Connect-Ethernet-to-a-YRC-Controller)
 
-Modify the IP and ten press the keyboard’s ENTER button and not REGISTER.
+Modify the IP and then press the keyboard’s ENTER button and not REGISTER.
 
 Then in the Option Function, press again the keyboard's `ENTER` button to save the IP.
 
@@ -37,6 +37,7 @@ New Yaskawa IP:
 
 ## Load the config.dat file
 
+Start the yaskawa in normal/user mode.
 
 No need to enter maintenance, you can stay on user mode in the teach pendant.
 
@@ -126,7 +127,7 @@ configured separately.
 Start the MoveIt demo with mocked ros2_control hardware:
 
 ```bash
-cd /home/ros2-04/gp50_pitasc_project/ypb_ws/src/motoman_gp50/docker
+cd ~/gp50_pitasc_project/ypb_ws/src/motoman_gp50/docker
 docker compose --profile sim up --build
 ```
 

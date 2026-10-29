@@ -7,11 +7,15 @@ gp50_workspace="${GP50_WORKSPACE:-/home/ros2_ws}"
 
 build_gp50_workspace() {
     cd "${gp50_workspace}"
-    colcon build \
+    # Host and container paths differ; keep their CMake caches and installs separate.
+    colcon --log-base log_docker build \
+        --base-paths src \
+        --build-base build_docker \
+        --install-base install_docker \
         --symlink-install \
         --packages-up-to gp50_moveit_config \
         --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-    source "${gp50_workspace}/install/setup.bash"
+    source "${gp50_workspace}/install_docker/setup.bash"
 }
 
 case "${1:-}" in
@@ -27,8 +31,8 @@ case "${1:-}" in
         ;;
 esac
 
-if [[ -f "${gp50_workspace}/install/setup.bash" ]]; then
-    source "${gp50_workspace}/install/setup.bash"
+if [[ -f "${gp50_workspace}/install_docker/setup.bash" ]]; then
+    source "${gp50_workspace}/install_docker/setup.bash"
 fi
 
 exec "$@"
