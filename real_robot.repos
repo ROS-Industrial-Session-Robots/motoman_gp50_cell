@@ -6,4 +6,4 @@ repositories:
     irtjv_motoman/Yaskawa_ROS2_Control_HW_Interface:
         type: git
         url: https://codeberg.org/YasmineMakkaoui/Yaskawa_ROS2_Control_HW_Interface.git
-        version: main
+        version: safe-arming
