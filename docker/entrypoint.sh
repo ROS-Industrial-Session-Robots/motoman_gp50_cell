@@ -13,21 +13,21 @@ build_gp50_workspace() {
         --build-base build_docker \
         --install-base install_docker \
         --symlink-install \
-        --packages-up-to gp50_moveit_config \
+        --packages-up-to gp50_bringup \
         --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
     source "${gp50_workspace}/install_docker/setup.bash"
 }
 
 case "${1:-}" in
-    gp50-sim)
+    gp50-mock)
         shift
         build_gp50_workspace
-        exec ros2 launch gp50_moveit_config demo.launch.py "$@"
+        exec ros2 launch gp50_bringup bringup.launch.py use_mock_hardware:=true "$@"
         ;;
     gp50-real)
         shift
         build_gp50_workspace
-        exec ros2 launch gp50_moveit_config real_robot.launch.py "$@"
+        exec ros2 launch gp50_bringup bringup.launch.py use_mock_hardware:=false "$@"
         ;;
 esac
 

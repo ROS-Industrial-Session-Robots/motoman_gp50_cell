@@ -101,14 +101,25 @@ traffic to this computer.
 
 ## Docker workflow
 
-The Jazzy image in `docker/` contains the ROS, MoveIt, RViz, ros2_control, and
-build dependencies. The host `ypb_ws` is bind-mounted at `/home/ros2_ws`; the
-ROS packages are not copied into the image. Each service runs an incremental
-`colcon build --symlink-install --packages-up-to gp50_moveit_config` before
+The Jazzy image in `docker/` contains the ROS, ros2_control, and build
+dependencies. The host `ypb_ws` is bind-mounted at `/home/ros2_ws`; the ROS
+packages are not copied into the image. Each service runs an incremental
+`colcon build --symlink-install --packages-up-to gp50_bringup` before
 launching, so source edits do not require rebuilding the image.
 
-The Compose file provides separate profiles so simulated and physical hardware
-cannot start together accidentally. A local ignored `.env` is already configured
+The containers run `gp50_bringup` only: `robot_state_publisher`,
+`ros2_control_node` and the controllers, **without MoveIt**. Start `move_group`
+(and RViz) separately, e.g. with the generic `move_group_server` container and
+the descriptions image of this repository:
+
+```bash
+docker compose --profile descriptions build gp50_descriptions
+# in move_group_server/
+ROBOT_DESCRIPTIONS_IMAGE=motoman_gp50_descriptions:jazzy docker compose --profile rviz up
+```
+
+The Compose file provides separate profiles (`mock`, `real`) so mock and
+physical hardware cannot start together accidentally. A local ignored `.env` is already configured
 for this checkout. When using the repository on another computer, copy
 `.env.example` to `.env` and set `HOST_UID` and `HOST_GID` from `id -u` and
 `id -g` so build products remain owned by the host user.
@@ -124,17 +135,17 @@ require access to the host `/dev/dri` graphics devices. Set
 `LIBGL_ALWAYS_SOFTWARE=0` in `docker/.env` if direct GPU rendering has been
 configured separately.
 
-Start the MoveIt demo with mocked ros2_control hardware:
+Start the robot with mocked ros2_control hardware:
 
 ```bash
 cd ~/gp50_pitasc_project/ypb_ws/src/motoman_gp50/docker
-docker compose --profile sim up --build
+docker compose --profile mock up --build
 ```
 
 After the first image build, source-code changes only require:
 
 ```bash
-docker compose --profile sim up
+docker compose --profile mock up
 ```
 
 For the physical robot, optionally copy and edit the environment template:
@@ -153,8 +164,8 @@ After the dependency image exists, omit `--build` here as well. Rebuild the
 image only when `Dockerfile` or its system dependencies change.
 
 The real service uses host networking so the YRC1000 can send RTLL UDP packets
-to the ROS computer. Its `gp50_arm_controller` is always loaded inactive by the
-container command. Inspect the robot state and cell before activating it from
+to the ROS computer. Its `gp50_arm_controller` is loaded inactive unless
+`ACTIVATE_CONTROLLER=true` is set. Inspect the robot state and cell before activating it from
 another terminal:
 
 ```bash
@@ -165,7 +176,7 @@ docker compose --profile real exec gp50_real \
 Stop the selected profile with Ctrl-C, followed by:
 
 ```bash
-docker compose --profile sim down
+docker compose --profile mock down
 # or
 docker compose --profile real down
 ```
@@ -183,6 +194,15 @@ Run the simulation-only MoveIt setup (with mock ros2_control system):
 
 ```bash
 ros2 launch gp50_moveit_config demo.launch.py use_rviz:=true
+```
+
+Or only the robot side (mock hardware, controllers, no MoveIt), with `move_group`
+started separately:
+
+```bash
+ros2 launch gp50_bringup bringup.launch.py                          # mock hardware
+ros2 launch gp50_bringup bringup.launch.py use_mock_hardware:=false # YRC1000
+ros2 launch gp50_moveit_config move_group.launch.py
 ```
 
 Before using the physical robot, start the MotoPlus application and its JBI job

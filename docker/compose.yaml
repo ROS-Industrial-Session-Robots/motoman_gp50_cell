@@ -35,13 +35,26 @@ x-gp50-common: &gp50-common
   stdin_open: true
 
 services:
-  gp50_sim:
-    <<: *gp50-common
-    profiles: [sim]
-    command:
-      - gp50-sim
-      - use_rviz:=true
+  # Data-only image with the description and the MoveIt config, mounted read-only by other
+  # containers (e.g. move_group_server). Only built, never started:
+  #   docker compose --profile descriptions build gp50_descriptions
+  gp50_descriptions:
+    build:
+      context: ..
+      dockerfile: docker/descriptions.Dockerfile
+    image: motoman_gp50_descriptions:jazzy
+    profiles: [descriptions]
 
+  # ros2_control with mock hardware, robot_state_publisher and the controllers (no MoveIt):
+  #   docker compose --profile mock up
+  gp50_mock:
+    <<: *gp50-common
+    profiles: [mock]
+    command:
+      - gp50-mock
+
+  # Same with the YRC1000 driver. The trajectory controller starts inactive unless
+  # ACTIVATE_CONTROLLER=true:  docker compose --profile real up
   gp50_real:
     <<: *gp50-common
     profiles: [real]
@@ -50,5 +63,4 @@ services:
       - robot_ip:=${ROBOT_IP:-192.168.5.31}
       - robot_port:=${ROBOT_PORT:-11000}
       - control_mode:=${CONTROL_MODE:-0}
-      - activate_controller:=false
-      - use_rviz:=true
+      - activate_controller:=${ACTIVATE_CONTROLLER:-false}
