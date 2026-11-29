@@ -1,5 +1,13 @@
 # GP50 with YRC1000 controller
 
+## Dependencies
+
+From the ROS 2 workspace, import Yaskawa's support packages (`motoman_gp50_support`,
+`motoman_resources`; the other robots in that repository are not built):
+```sh
+vcs import src < src/motoman_gp50/dependencies.repos
+```
+
 ## Dependencies to real robot driver
 
 From the ROS 2 workspace:

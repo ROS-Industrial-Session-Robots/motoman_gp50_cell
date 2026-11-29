@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!-- The robot name must match the SRDF (gp50_moveit_config/config/motoman_gp50.srdf) -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="motoman_gp50">
+  <xacro:include filename="$(find gp50_cell_description)/urdf/gp50_cell_macro.xacro"/>
+  <xacro:gp50_cell prefix=""/>
+</robot>

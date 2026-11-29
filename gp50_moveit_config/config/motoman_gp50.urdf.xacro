@@ -6,8 +6,8 @@
     <xacro:arg name="robot_port" default="11000" />
     <xacro:arg name="control_mode" default="0" />
 
-    <!-- Import motoman_gp50 urdf file -->
-    <xacro:include filename="$(find motoman_gp50_support)/urdf/gp50.xacro" />
+    <!-- Import the GP50 cell (GP50 + Bota F/T sensor frame) -->
+    <xacro:include filename="$(find gp50_cell_description)/urdf/gp50_cell.urdf.xacro" />
 
     <!-- Import control_xacro -->
     <xacro:include filename="motoman_gp50.ros2_control.xacro" />

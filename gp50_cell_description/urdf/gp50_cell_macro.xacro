@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Vendor model (ROS-Industrial support package), used unmodified -->
+  <xacro:include filename="$(find motoman_gp50_support)/urdf/gp50_macro.xacro"/>
+
+  <!-- GP50 cell: the robot plus the parts mounted on it in this cell -->
+  <xacro:macro name="gp50_cell" params="prefix">
+    <xacro:motoman_gp50 prefix="${prefix}"/>
+
+    <!-- Bota force/torque measurement frame, coincident with the flange.
+         TODO: replace with the Bota description (sensor body, tool offset) once its package is added. -->
+    <link name="${prefix}bota_ft_sensor_wrench"/>
+    <joint name="${prefix}flange-bota_ft_sensor" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${prefix}flange"/>
+      <child link="${prefix}bota_ft_sensor_wrench"/>
+    </joint>
+  </xacro:macro>
+</robot>

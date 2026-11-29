@@ -1,0 +1,11 @@
+# Description dependencies of the GP50 cell:
+#   vcs import src < src/motoman_gp50/dependencies.repos
+# Yaskawa's repository holds all Motoman support packages: only motoman_resources and
+# motoman_gp50_support are built (colcon build --packages-up-to gp50_bringup).
+# Workshop attendees get it from the root project's hardware.repos instead.
+# Real robot driver: real_robot.repos
+repositories:
+  motoman_ros2_support_packages:
+    type: git
+    url: https://github.com/yaskawa-global/motoman_ros2_support_packages.git
+    version: main

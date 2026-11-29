@@ -1,7 +1,7 @@
 moveit_setup_assistant_config:
   urdf:
-    package: motoman_gp50_support
-    relative_path: urdf/gp50.xacro
+    package: gp50_cell_description
+    relative_path: urdf/gp50_cell.urdf.xacro
   srdf:
     relative_path: config/motoman_gp50.srdf
   package_settings:

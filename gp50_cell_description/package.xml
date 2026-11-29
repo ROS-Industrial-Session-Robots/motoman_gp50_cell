@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>gp50_cell_description</name>
+  <version>0.1.0</version>
+  <description>
+    GP50 cell description: the Motoman GP50 from motoman_gp50_support plus the
+    cell-specific parts (Bota force/torque sensor frame). No ros2_control, no driver.
+  </description>
+  <maintainer email="ipa@fhg.de">Fraunhofer IPA</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>motoman_gp50_support</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <export>
+    <architecture_independent/>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

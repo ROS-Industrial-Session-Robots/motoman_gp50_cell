@@ -33,7 +33,7 @@
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>joint_trajectory_controller</exec_depend>
   <exec_depend>controller_manager</exec_depend>
-  <exec_depend>motoman_gp50_support</exec_depend>
+  <exec_depend>gp50_cell_description</exec_depend>
   <exec_depend>yaskawa_ros2control_hw_interface</exec_depend>
   <exec_depend>moveit_configs_utils</exec_depend>
   <exec_depend>moveit_ros_move_group</exec_depend>
